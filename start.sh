@@ -52,7 +52,7 @@ fi
 # ---------- Tunnel start (panel-er https link er jonno) ----------
 echo "Panel tunnel start hocche..."
 : > logs/tunnel.log
-nohup ./cloudflared tunnel --edge-ip-version 4 --protocol http2 --url "http://localhost:${PORT}" > logs/tunnel.log 2>&1 &
+GODEBUG=netdns=cgo nohup ./cloudflared tunnel --edge-ip-version 4 --protocol http2 --url "http://localhost:${PORT}" > logs/tunnel.log 2>&1 &
 echo $! > .tunnel.pid
 
 WEBAPP_URL=""
@@ -63,13 +63,13 @@ for _ in $(seq 1 60); do
 done
 
 if [ -z "$WEBAPP_URL" ]; then
-  echo "❌ Tunnel link pawa gelo na. Log er sesh ongsho:"
-  tail -20 logs/tunnel.log
-  echo "👉 Ei output-er screenshot Muse-ke pathao."
+  echo "⚠️  Panel tunnel link pawa gelo na, bot panel charai start hocche."
+  tail -5 logs/tunnel.log
   kill "$(cat .tunnel.pid)" 2>/dev/null; rm -f .tunnel.pid
-  exit 1
+  WEBAPP_URL="http://localhost:${PORT}"
+else
+  echo "✅ Panel link: ${WEBAPP_URL}/app"
 fi
-echo "✅ Panel link: ${WEBAPP_URL}/app"
 
 # ---------- Bot PM2 diye start ----------
 pm2 delete shourov-vc-bot >/dev/null 2>&1
