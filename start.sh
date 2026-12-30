@@ -52,12 +52,12 @@ fi
 # ---------- Tunnel start (panel-er https link er jonno) ----------
 echo "Panel tunnel start hocche..."
 : > logs/tunnel.log
-nohup ./cloudflared tunnel --protocol http2 --url "http://localhost:${PORT}" > logs/tunnel.log 2>&1 &
+nohup ./cloudflared tunnel --edge-ip-version 4 --protocol http2 --url "http://localhost:${PORT}" > logs/tunnel.log 2>&1 &
 echo $! > .tunnel.pid
 
 WEBAPP_URL=""
 for _ in $(seq 1 60); do
-  WEBAPP_URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' logs/tunnel.log | head -1)"
+  WEBAPP_URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' logs/tunnel.log | grep -v 'api\.trycloudflare\.com' | head -1)"
   [ -n "$WEBAPP_URL" ] && break
   sleep 1
 done
