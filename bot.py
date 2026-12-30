@@ -737,11 +737,13 @@ def access_denied_kb(user_id: int) -> InlineKeyboardMarkup:
     )
     if _owner_username_cache:
         url = f"https://t.me/{_owner_username_cache}?text={urllib.parse.quote(msg_text)}"
+        btn = InlineKeyboardButton("🚨 𝗔𝗖𝗖𝗘𝗦𝗦 𝗡𝗘𝗘𝗗", url=url, api_kwargs=_R)
     else:
-        url = f"tg://user?id={OWNER_ID}"
-    return InlineKeyboardMarkup([[
-        InlineKeyboardButton("🚨 𝗔𝗖𝗖𝗘𝗦𝗦 𝗡𝗘𝗘𝗗", url=url, api_kwargs=_R)
-    ]])
+        # tg://user?id= button Telegram reject kore (Button_user_invalid)
+        # jokhon bot owner-ke chene na, tai callback button dao jate
+        # access-denied message-ta ontoto jay.
+        btn = InlineKeyboardButton("🚨 𝗔𝗖𝗖𝗘𝗦𝗦 𝗡𝗘𝗘𝗗", callback_data="access_need", api_kwargs=_R)
+    return InlineKeyboardMarkup([[btn]])
 
 def get_kb(uid: int) -> ReplyKeyboardMarkup:
     """Owner = সব button. Admin = permission অনুযায়ী (OFF হলে button-ই দেখাবে না)"""
