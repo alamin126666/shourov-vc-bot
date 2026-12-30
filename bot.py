@@ -1931,12 +1931,22 @@ async def handle_import_doc(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     sessions = []
     try:
         parsed = json.loads(text)
-        if isinstance(parsed, list):
-            sessions = [s for s in parsed if isinstance(s, str)]
-        elif isinstance(parsed, dict):
-            sessions = [v for v in parsed.values() if isinstance(v, str)]
+        def _collect(obj):
+            if isinstance(obj, str):
+                sessions.append(obj)
+            elif isinstance(obj, list):
+                for item in obj:
+                    _collect(item)
+            elif isinstance(obj, dict):
+                if isinstance(obj.get("session"), str):
+                    sessions.append(obj["session"])
+                else:
+                    for v in obj.values():
+                        _collect(v)
+        _collect(parsed)
     except Exception:
         sessions = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    sessions = [s.strip() for s in sessions if isinstance(s, str) and len(s.strip()) > 50]
 
     if not sessions:
         return await update.message.reply_text(err_card("কোনো valid session string পাওয়া যায়নি"), parse_mode="HTML")
