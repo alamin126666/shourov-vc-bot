@@ -14,7 +14,6 @@ import hashlib
 import asyncio
 import logging
 import urllib.parse
-import socket
 from datetime import datetime
 from urllib.parse import parse_qsl
 
@@ -365,7 +364,7 @@ def _storage_init():
         for attempt in range(2):
             try:
                 import pymongo
-                client = pymongo.MongoClient(MONGODB_URI, serverSelectionTimeoutMS=6000, connectTimeoutMS=6000, family=socket.AF_INET)
+                client = pymongo.MongoClient(MONGODB_URI, serverSelectionTimeoutMS=6000, connectTimeoutMS=6000)
                 col = client[MONGODB_DB]["store"]
                 docs = list(col.find({}))
                 acc, adm = {}, None
